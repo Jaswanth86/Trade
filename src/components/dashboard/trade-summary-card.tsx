@@ -1,6 +1,6 @@
 "use client";
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Bot } from "lucide-react";
 
@@ -11,12 +11,13 @@ interface TradeSummaryCardProps {
 
 export function TradeSummaryCard({ summary, isLoading }: TradeSummaryCardProps) {
     return (
-        <Card>
+        <Card className="h-full">
             <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-lg font-headline">
-                    <Bot className="w-5 h-5 text-muted-foreground" />
+                    <Bot className="w-5 h-5 text-primary" />
                     AI Trade Summary
                 </CardTitle>
+                <CardDescription>Get an AI-generated summary of the latest trading activity.</CardDescription>
             </CardHeader>
             <CardContent>
                 {isLoading ? (

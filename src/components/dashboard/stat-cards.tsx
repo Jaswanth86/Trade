@@ -1,7 +1,7 @@
 "use client";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { ArrowDown, ArrowUp, Minus } from "lucide-react";
+import { ArrowDown, ArrowUp, Minus, TrendingUp } from "lucide-react";
 import type { ChartData } from "./price-chart";
 import { cn } from "@/lib/utils";
 
@@ -17,14 +17,15 @@ const StatCard = ({ title, value, change, unit, formatter }: { title: string; va
     return (
         <Card>
             <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
-                <CardTitle className="text-sm font-medium">{title}</CardTitle>
+                <CardTitle className="text-sm font-medium text-muted-foreground">{title}</CardTitle>
+                <TrendingUp className="w-4 h-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
                 <div className="text-2xl font-bold">{formatter(value)} {unit}</div>
                 <p className={cn(
                     "text-xs text-muted-foreground flex items-center",
-                    isPositive && "text-green-600",
-                    isNegative && "text-red-600",
+                    isPositive && "text-primary",
+                    isNegative && "text-destructive",
                 )}>
                     {isPositive && <ArrowUp className="w-4 h-4 mr-1" />}
                     {isNegative && <ArrowDown className="w-4 h-4 mr-1" />}

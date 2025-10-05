@@ -29,13 +29,13 @@ export function RsiChart({ data }: RsiChartProps) {
         accessibilityLayer
         data={data}
         margin={{
-            left: 12,
-            right: 12,
+            left: 0,
+            right: 0,
             top: 10,
-            bottom: 10
+            bottom: 0,
         }}
       >
-        <CartesianGrid vertical={false} />
+        <CartesianGrid vertical={false} strokeDasharray="3 3" stroke="hsl(var(--border))" />
         <XAxis
           dataKey="date"
           tickLine={false}
@@ -53,10 +53,11 @@ export function RsiChart({ data }: RsiChartProps) {
             tickLine={false}
             axisLine={false}
             tickMargin={8}
+            orientation="right"
         />
-        <ChartTooltip cursor={false} content={<ChartTooltipContent indicator="dot" />} />
+        <ChartTooltip cursor={true} content={<ChartTooltipContent indicator="dot" />} />
         <ReferenceLine y={70} stroke="hsl(var(--destructive))" strokeDasharray="3 3" />
-        <ReferenceLine y={30} stroke="hsl(var(--primary))" strokeDasharray="3 3" />
+        <ReferenceLine y={30} stroke="hsl(var(--chart-1))" strokeDasharray="3 3" />
         <defs>
           <linearGradient id="fillRsi" x1="0" y1="0" x2="0" y2="1">
             <stop
@@ -76,6 +77,7 @@ export function RsiChart({ data }: RsiChartProps) {
           type="natural"
           fill="url(#fillRsi)"
           stroke="var(--color-rsi)"
+          strokeWidth={2}
           stackId="a"
         />
       </AreaChart>

@@ -4,13 +4,6 @@ import * as React from "react"
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts"
 
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
-import {
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
@@ -41,13 +34,13 @@ export function PriceChart({ data }: PriceChartProps) {
           accessibilityLayer
           data={data}
           margin={{
-            left: 12,
-            right: 12,
+            left: 0,
+            right: 0,
             top: 10,
-            bottom: 10
+            bottom: 0
           }}
         >
-          <CartesianGrid vertical={false} />
+          <CartesianGrid vertical={false} strokeDasharray="3 3" stroke="hsl(var(--border))" />
           <XAxis
             dataKey="date"
             tickLine={false}
@@ -66,8 +59,9 @@ export function PriceChart({ data }: PriceChartProps) {
             tickLine={false}
             axisLine={false}
             tickMargin={8}
+            orientation="right"
            />
-          <ChartTooltip cursor={false} content={<ChartTooltipContent indicator="dot" />} />
+          <ChartTooltip cursor={true} content={<ChartTooltipContent indicator="dot" />} />
           <defs>
             <linearGradient id="fillPrice" x1="0" y1="0" x2="0" y2="1">
               <stop
@@ -87,6 +81,7 @@ export function PriceChart({ data }: PriceChartProps) {
             type="natural"
             fill="url(#fillPrice)"
             stroke="var(--color-price)"
+            strokeWidth={2}
             stackId="a"
           />
         </AreaChart>
