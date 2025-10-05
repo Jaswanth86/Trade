@@ -55,32 +55,44 @@ const generateRandomData = (lastData?: ChartData) => {
   };
 };
 
+let dataStore: { [key: string]: ChartData[] } = {};
 
-export const generateInitialData = (tokenAddress: string, points = 30): ChartData[] => {
-  let data: ChartData[] = [];
-  const now = new Date();
-  
-  for (let i = points - 1; i >= 0; i--) {
-    const { price, rsi } = generateRandomData(data.length > 0 ? data[data.length - 1] : undefined);
-    const date = new Date(now.getTime() - i * 2000); // 2 seconds apart
-    data.push({
-      date: date.toLocaleTimeString(),
-      price: price,
-      rsi: rsi,
-    });
-  }
-  return data;
-};
+const initializeDataForToken = (tokenAddress: string) => {
+    let data: ChartData[] = [];
+    const now = new Date();
+    for (let i = 29; i >= 0; i--) {
+        const { price, rsi } = generateRandomData(data.length > 0 ? data[data.length - 1] : undefined);
+        const date = new Date(now.getTime() - i * 2000);
+        data.push({
+            date: date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+            price: price,
+            rsi: rsi,
+        });
+    }
+    dataStore[tokenAddress] = data;
+}
 
-export const addDataPoint = (currentData: ChartData[]): ChartData[] => {
+TOKENS.forEach(token => {
+    initializeDataForToken(token.address);
+});
+
+export const getUpdatedData = (tokenAddress: string): ChartData[] => {
+    if (!dataStore[tokenAddress]) {
+        initializeDataForToken(tokenAddress);
+    }
+    
+    let currentData = dataStore[tokenAddress];
+    
     const lastDataPoint = currentData[currentData.length - 1];
     const { price, rsi } = generateRandomData(lastDataPoint);
     const newDataPoint = {
-        date: new Date().toLocaleTimeString(),
+        date: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
         price,
         rsi,
     };
     
     const newData = [...currentData, newDataPoint];
-    return newData.slice(newData.length > 30 ? 1 : 0);
-};
+    dataStore[tokenAddress] = newData.slice(newData.length > 30 ? 1 : 0);
+
+    return dataStore[tokenAddress];
+}

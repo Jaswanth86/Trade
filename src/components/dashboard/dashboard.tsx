@@ -1,33 +1,49 @@
 "use client";
 
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
-import { TOKENS, addDataPoint, generateInitialData } from '@/lib/data';
+import { TOKENS } from '@/lib/data';
 import { TokenSelector } from './token-selector';
 import { PriceChart, type ChartData } from './price-chart';
 import { RsiChart } from './rsi-chart';
 import { StatCards } from './stat-cards';
-import { CandlestickChart, Waves, Bot, Activity } from 'lucide-react';
-import { Separator } from '@/components/ui/separator';
+import { CandlestickChart, Waves, Activity } from 'lucide-react';
 import { summarizeRecentTrades } from '@/ai/flows/summarize-recent-trades';
 import { TradeSummaryCard } from './trade-summary-card';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
+import { useToast } from '@/hooks/use-toast';
 
 export function Dashboard() {
   const [selectedTokenAddress, setSelectedTokenAddress] = useState(TOKENS[0].address);
   const [data, setData] = useState<ChartData[]>([]);
   const [summary, setSummary] = useState('');
   const [isSummaryLoading, setIsSummaryLoading] = useState(true);
+  const { toast } = useToast();
+
+  const fetchData = useCallback(async () => {
+    try {
+      const response = await fetch(`/api/trading-data?tokenAddress=${selectedTokenAddress}`);
+      if (!response.ok) {
+        throw new Error('Failed to fetch trading data');
+      }
+      const newData = await response.json();
+      setData(newData);
+    } catch (error) {
+      console.error("Error fetching trading data:", error);
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: "Could not fetch trading data from the server.",
+      });
+    }
+  }, [selectedTokenAddress, toast]);
 
   useEffect(() => {
-    setData(generateInitialData(selectedTokenAddress));
-
-    const interval = setInterval(() => {
-      setData(currentData => addDataPoint(currentData));
-    }, 2000);
+    fetchData(); // Initial fetch
+    const interval = setInterval(fetchData, 2000); // Fetch new data every 2 seconds
 
     return () => clearInterval(interval);
-  }, [selectedTokenAddress]);
-
+  }, [fetchData]);
+  
   const getSummary = useCallback(async () => {
     if (data.length > 0) {
       setIsSummaryLoading(true);
@@ -47,11 +63,13 @@ export function Dashboard() {
   }, [selectedTokenAddress, data]);
 
   useEffect(() => {
-    getSummary(); // Initial fetch
-    const summaryInterval = setInterval(getSummary, 300000); // 5 minutes
-
-    return () => clearInterval(summaryInterval);
-  }, [getSummary]);
+    if(data.length > 0) {
+      getSummary(); // Initial fetch
+      const summaryInterval = setInterval(getSummary, 300000); // 5 minutes
+  
+      return () => clearInterval(summaryInterval);
+    }
+  }, [getSummary, data]);
 
   const selectedToken = useMemo(
     () => TOKENS.find(token => token.address === selectedTokenAddress) || TOKENS[0],
