@@ -8,10 +8,14 @@ import { RsiChart } from './rsi-chart';
 import { StatCards } from './stat-cards';
 import { CandlestickChart, Waves } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
+import { summarizeRecentTrades } from '@/ai/flows/summarize-recent-trades';
+import { TradeSummaryCard } from './trade-summary-card';
 
 export function Dashboard() {
   const [selectedTokenAddress, setSelectedTokenAddress] = useState(TOKENS[0].address);
   const [data, setData] = useState<ChartData[]>([]);
+  const [summary, setSummary] = useState('');
+  const [isSummaryLoading, setIsSummaryLoading] = useState(true);
 
   useEffect(() => {
     setData(generateInitialData(selectedTokenAddress));
@@ -22,6 +26,27 @@ export function Dashboard() {
 
     return () => clearInterval(interval);
   }, [selectedTokenAddress]);
+
+  useEffect(() => {
+    async function getSummary() {
+      if (data.length > 0) {
+        setIsSummaryLoading(true);
+        try {
+          const result = await summarizeRecentTrades({
+            tokenAddress: selectedTokenAddress,
+            tradeData: JSON.stringify(data),
+          });
+          setSummary(result.summary);
+        } catch (error) {
+          console.error("Error fetching trade summary:", error);
+          setSummary("Could not load trade summary.");
+        } finally {
+          setIsSummaryLoading(false);
+        }
+      }
+    }
+    getSummary();
+  }, [selectedTokenAddress, data]);
 
   const selectedToken = useMemo(
     () => TOKENS.find(token => token.address === selectedTokenAddress) || TOKENS[0],
@@ -63,6 +88,8 @@ export function Dashboard() {
             
             <Separator />
 
+            <TradeSummaryCard summary={summary} isLoading={isSummaryLoading} />
+            
             <div className="grid gap-6 lg:grid-cols-2">
                 <div className="p-4 border rounded-lg shadow-sm bg-card">
                     <h3 className="flex items-center gap-2 mb-4 text-lg font-semibold font-headline">
