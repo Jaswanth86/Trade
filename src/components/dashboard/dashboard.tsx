@@ -44,13 +44,13 @@ export function Dashboard() {
     return () => clearInterval(interval);
   }, [fetchData]);
   
-  const getSummary = useCallback(async () => {
-    if (data.length > 0) {
+  const getSummary = useCallback(async (tradeData: ChartData[]) => {
+    if (tradeData.length > 0) {
       setIsSummaryLoading(true);
       try {
         const result = await summarizeRecentTrades({
           tokenAddress: selectedTokenAddress,
-          tradeData: JSON.stringify(data),
+          tradeData: JSON.stringify(tradeData),
         });
         setSummary(result.summary);
       } catch (error) {
@@ -60,16 +60,24 @@ export function Dashboard() {
         setIsSummaryLoading(false);
       }
     }
-  }, [selectedTokenAddress, data]);
+  }, [selectedTokenAddress]);
 
   useEffect(() => {
-    if(data.length > 0) {
-      getSummary(); // Initial fetch
-      const summaryInterval = setInterval(getSummary, 300000); // 5 minutes
-  
-      return () => clearInterval(summaryInterval);
+    // Initial fetch for summary
+    if (data.length > 0) {
+      getSummary(data);
     }
-  }, [getSummary, data]);
+
+    const summaryInterval = setInterval(() => {
+      // Pass the current data to getSummary without making it a dependency
+      setData(currentData => {
+        getSummary(currentData);
+        return currentData;
+      });
+    }, 300000); // 5 minutes
+
+    return () => clearInterval(summaryInterval);
+  }, [selectedTokenAddress, getSummary]); // Reruns only when token changes
 
   const selectedToken = useMemo(
     () => TOKENS.find(token => token.address === selectedTokenAddress) || TOKENS[0],
