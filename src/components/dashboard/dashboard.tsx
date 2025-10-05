@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { TOKENS, addDataPoint, generateInitialData } from '@/lib/data';
 import { TokenSelector } from './token-selector';
 import { PriceChart, type ChartData } from './price-chart';
@@ -27,26 +27,30 @@ export function Dashboard() {
     return () => clearInterval(interval);
   }, [selectedTokenAddress]);
 
-  useEffect(() => {
-    async function getSummary() {
-      if (data.length > 0) {
-        setIsSummaryLoading(true);
-        try {
-          const result = await summarizeRecentTrades({
-            tokenAddress: selectedTokenAddress,
-            tradeData: JSON.stringify(data),
-          });
-          setSummary(result.summary);
-        } catch (error) {
-          console.error("Error fetching trade summary:", error);
-          setSummary("Could not load trade summary.");
-        } finally {
-          setIsSummaryLoading(false);
-        }
+  const getSummary = useCallback(async () => {
+    if (data.length > 0) {
+      setIsSummaryLoading(true);
+      try {
+        const result = await summarizeRecentTrades({
+          tokenAddress: selectedTokenAddress,
+          tradeData: JSON.stringify(data),
+        });
+        setSummary(result.summary);
+      } catch (error) {
+        console.error("Error fetching trade summary:", error);
+        setSummary("Could not load trade summary.");
+      } finally {
+        setIsSummaryLoading(false);
       }
     }
-    getSummary();
   }, [selectedTokenAddress, data]);
+
+  useEffect(() => {
+    getSummary(); // Initial fetch
+    const summaryInterval = setInterval(getSummary, 300000); // 5 minutes
+
+    return () => clearInterval(summaryInterval);
+  }, [getSummary]);
 
   const selectedToken = useMemo(
     () => TOKENS.find(token => token.address === selectedTokenAddress) || TOKENS[0],
